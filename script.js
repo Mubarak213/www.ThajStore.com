@@ -3,6 +3,20 @@
 const API_URL =
   "https://opensheet.elk.sh/1SzJ6PfHvEEJSkRN-Ne5uEVmOLrbst0OfdyPqVwRzkO8/Sheet2";
 
+/* ================= PLACEHOLDER IMAGE ================= */
+/* Built-in, so it always loads (no images/no-image.jpg file needed) */
+
+const NO_IMAGE =
+  "data:image/svg+xml;charset=UTF-8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300">
+      <rect width="100%" height="100%" fill="#fdf0f4"/>
+      <text x="50%" y="46%" font-size="64" text-anchor="middle">🌸</text>
+      <text x="50%" y="64%" font-size="18" fill="#999"
+        font-family="Arial" text-anchor="middle">No Image</text>
+    </svg>`
+  );
+
 /* ================= STORAGE ================= */
 
 let categoryData = {};
@@ -174,18 +188,52 @@ function convertDriveImage(url) {
 
   if (!url) {
 
-    return "images/no-image.jpg";
+    return NO_IMAGE;
   }
 
-  if (url.includes("drive.google.com")) {
+  url = String(url).trim();
+
+  if (!url) {
+
+    return NO_IMAGE;
+  }
+
+  /* Google Drive: supports all link styles
+     - /file/d/ID/view?usp=sharing
+     - /open?id=ID
+     - /uc?id=ID
+     - /thumbnail?id=ID                       */
+
+  if (
+    url.includes("drive.google.com") ||
+    url.includes("docs.google.com")
+  ) {
 
     const match =
-      url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      url.match(/\/d\/([a-zA-Z0-9_-]{10,})/) ||
+      url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
 
     if (match && match[1]) {
 
-      return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+      return `https://lh3.googleusercontent.com/d/${match[1]}=w1000`;
     }
+  }
+
+  /* Google Photos share links (photos.app.goo.gl)
+     are album pages, NOT images - they can never
+     load inside <img>. Show placeholder instead. */
+
+  if (
+    url.includes("photos.app.goo.gl") ||
+    url.includes("photos.google.com")
+  ) {
+
+    console.warn(
+      "Google Photos link cannot be used as image. Upload it to Google Drive instead:",
+      url
+    );
+
+    return NO_IMAGE;
   }
 
   return url;
@@ -401,7 +449,7 @@ function renderSubCategories(data, containerId) {
       const image =
         subCategoryImages?.[mainCategory]?.[categoryKey]?.[subKey]
         || sub.products[0]?.img
-        || "images/no-image.jpg";
+        || NO_IMAGE;
 
       html += `
 
@@ -410,10 +458,10 @@ function renderSubCategories(data, containerId) {
           onclick="showProducts('${containerId}', ${catIndex}, ${subIndex})"
         >
 
-          <img
+          <img referrerpolicy="no-referrer"
             src="${image}"
             alt="${sub.name}"
-            onerror="this.src='images/no-image.jpg'"
+            onerror="this.onerror=null; this.src=NO_IMAGE"
           >
 
           <div class="subcategory-info">
@@ -435,6 +483,246 @@ function renderSubCategories(data, containerId) {
   });
 
   container.innerHTML = html;
+}
+
+/* ================= FLOWERS: 3 MAIN GROUPS ================= */
+/*
+   Flowers page shows only these 3 cards.
+   "match" = sub_category values from the Google Sheet
+   (case does not matter). Add more spellings if needed.
+*/
+
+const FLOWER_GROUPS = [
+
+  {
+    key: "jada",
+    name: "Jada",
+    icon: "🌺",
+    tagline: "Bridal & function hair jada",
+    match: ["jadai", "jada", "jadai set"]
+  },
+
+  {
+    key: "maala",
+    name: "Maala",
+    icon: "🌼",
+    tagline: "Fresh flower garlands",
+    match: ["malai", "maala", "mala", "maalai"]
+  },
+
+  {
+    key: "gajamala",
+    name: "Gaja Mala",
+    icon: "💐",
+    tagline: "Grand garlands for weddings & events",
+    match: ["decoration", "gaja malai", "gaja mala", "gajamala", "gajamalai", "gaja maala"]
+  }
+];
+
+/* Collect all flower products for one group */
+
+function getFlowerGroupProducts(group) {
+
+  const flowers =
+    categoryData["flowers"] || [];
+
+  const products = [];
+
+  const seen = new Set();
+
+  flowers.forEach(cat => {
+
+    cat.subcategories.forEach(sub => {
+
+      if (!group.match.includes(sub.name)) return;
+
+      sub.products.forEach(p => {
+
+        const key = p.name + "-" + p.price;
+
+        if (seen.has(key)) return;
+
+        seen.add(key);
+
+        products.push({
+
+          ...p,
+
+          occasion: cat.title,
+
+          subName: sub.name
+        });
+      });
+    });
+  });
+
+  return products;
+}
+
+/* Render the 3 cards */
+
+function renderFlowerGroups() {
+
+  const container =
+    document.getElementById("flowersCategories");
+
+  if (!container) return;
+
+  let html = `<div class="flower-groups">`;
+
+  FLOWER_GROUPS.forEach(group => {
+
+    const products =
+      getFlowerGroupProducts(group);
+
+    const cover =
+      products.find(p => p.img && p.img !== NO_IMAGE)?.img;
+
+    const media = cover
+      ? `<img
+           referrerpolicy="no-referrer"
+           src="${cover}"
+           alt="${group.name}"
+           onerror="this.onerror=null; this.src=NO_IMAGE"
+         >`
+      : `<div class="flower-group-icon">${group.icon}</div>`;
+
+    html += `
+
+      <div
+        class="flower-group-card"
+        onclick="showFlowerGroup('${group.key}')"
+      >
+
+        <div class="flower-group-media">
+          ${media}
+        </div>
+
+        <div class="flower-group-body">
+
+          <h3>${group.icon} ${group.name}</h3>
+
+          <p>${group.tagline}</p>
+
+          <span class="flower-group-count">
+            ${products.length} product${products.length === 1 ? "" : "s"}
+          </span>
+
+          <span class="flower-group-btn">
+            View Products
+          </span>
+
+        </div>
+
+      </div>
+    `;
+  });
+
+  html += `</div>`;
+
+  container.innerHTML = html;
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* Show products of one group */
+
+function showFlowerGroup(groupKey) {
+
+  const container =
+    document.getElementById("flowersCategories");
+
+  const group =
+    FLOWER_GROUPS.find(g => g.key === groupKey);
+
+  if (!container || !group) return;
+
+  const products =
+    getFlowerGroupProducts(group);
+
+  let html = `
+
+    <button
+      class="back-btn"
+      onclick="renderFlowerGroups()"
+    >
+      ⬅ Back
+    </button>
+
+    <h2 class="product-title">
+      ${group.icon} ${group.name}
+    </h2>
+  `;
+
+  if (!products.length) {
+
+    html += `
+
+      <div class="flower-empty">
+
+        <p>No ${group.name} products yet.</p>
+
+        <p>
+          Call or WhatsApp us to order
+          ${group.name} 🌸
+        </p>
+
+      </div>
+    `;
+
+    container.innerHTML = html;
+
+    return;
+  }
+
+  html += `<div class="grid">`;
+
+  products.forEach(p => {
+
+    const safeName =
+      p.name.replace(/'/g, "\\'");
+
+    html += `
+
+      <div
+        class="card product-card"
+        onclick="openProductPage(
+          '${safeName}',
+          ${p.price},
+          '${p.img}',
+          'flowers',
+          '${group.name}'
+        )"
+      >
+
+        <button
+          class="add-btn"
+          onclick="event.stopPropagation(); addToCart('${safeName}', ${p.price}, '${p.img}')"
+        >
+          ➕
+        </button>
+
+        <img
+          referrerpolicy="no-referrer"
+          src="${p.img}"
+          alt="${p.name}"
+          loading="lazy"
+          onerror="this.onerror=null; this.src=NO_IMAGE"
+        >
+
+        <h4>${p.name}</h4>
+
+        <p>₹${p.price}</p>
+
+      </div>
+    `;
+  });
+
+  html += `</div>`;
+
+  container.innerHTML = html;
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 /* ================= SHOW PRODUCTS ================= */
@@ -510,15 +798,15 @@ function showProducts(containerId, catIndex, subIndex) {
 
         <button
           class="add-btn"
-          onclick="addToCart('${safeName}', ${p.price}, '${p.img}')"
+          onclick="event.stopPropagation(); addToCart('${safeName}', ${p.price}, '${p.img}')"
         >
           ➕
         </button>
 
-        <img
+        <img referrerpolicy="no-referrer"
           src="${p.img}"
           alt="${p.name}"
-          onerror="this.src='images/no-image.jpg'"
+          onerror="this.onerror=null; this.src=NO_IMAGE"
         >
 
         <h4>${p.name}</h4>
@@ -622,10 +910,10 @@ function renderNewArrivals() {
             ➕
           </button>
 
-          <img
+          <img referrerpolicy="no-referrer"
             src="${product.img}"
             alt="${product.name}"
-            onerror="this.src='images/no-image.jpg'"
+            onerror="this.onerror=null; this.src=NO_IMAGE"
           >
 
           <h4>
@@ -773,10 +1061,10 @@ function renderCartPage() {
 
       <div class="card cart-card">
 
-        <img
+        <img referrerpolicy="no-referrer"
           src="${item.img}"
           alt="${item.name}"
-          onerror="this.src='images/no-image.jpg'"
+          onerror="this.onerror=null; this.src=NO_IMAGE"
         >
 
         <div class="cart-info">
@@ -1063,10 +1351,9 @@ function loadPageData() {
     document.getElementById("flowersCategories")
   ) {
 
-    renderSubCategories(
-      categoryData["flowers"],
-      "flowersCategories"
-    );
+    /* Only 3 groups: Jada, Maala, Gaja Mala */
+
+    renderFlowerGroups();
   }
 
   /* GROCERY PAGE */
@@ -1136,6 +1423,10 @@ function loadPageData() {
   updateCart();
 
   renderCartPage();
+
+  /* PRODUCT PAGE (refresh with latest sheet price) */
+
+  loadProductDetails();
 
   /* SEARCH */
 
@@ -1398,10 +1689,10 @@ function renderFullSearchResults(products, container) {
   )"
 >
 
-        <img
+        <img referrerpolicy="no-referrer"
           src="${product.img}"
           alt="${product.name}"
-          onerror="this.src='images/no-image.jpg'"
+          onerror="this.onerror=null; this.src=NO_IMAGE"
         >
 
         <div class="search-info">
@@ -1474,7 +1765,7 @@ function getAllProducts() {
 
   img:
     product.img ||
-    "images/no-image.jpg",
+    NO_IMAGE,
 
   category:
     mainCategory || "",
@@ -1528,9 +1819,333 @@ function openProductPage(name, price, img, category, subcategory) {
     JSON.stringify(product)
   );
 
+  /* Product details go in the link, so the page
+     can be shared and opened on any phone */
+
   window.location.href =
-    "product.html";
+    "product.html?" + buildProductQuery(product);
 }
+
+/* ================= SHARE: LINK HELPERS ================= */
+
+function buildProductQuery(product) {
+
+  const params = new URLSearchParams();
+
+  params.set("name", product.name || "");
+  params.set("price", product.price || 0);
+  /* Skip built-in placeholder so links stay short */
+
+  if (product.img && !product.img.startsWith("data:")) {
+
+    params.set("img", product.img);
+  }
+  params.set("cat", product.category || "");
+  params.set("sub", product.subcategory || "");
+
+  return params.toString();
+}
+
+function getProductFromUrl() {
+
+  const params =
+    new URLSearchParams(window.location.search);
+
+  const name = params.get("name");
+
+  if (!name) return null;
+
+  return {
+
+    name,
+
+    price:
+      Number(params.get("price")) || 0,
+
+    img:
+      params.get("img") || NO_IMAGE,
+
+    category:
+      params.get("cat") || "",
+
+    subcategory:
+      params.get("sub") || ""
+  };
+}
+
+function getProductShareUrl(product) {
+
+  const base =
+    window.location.origin +
+    window.location.pathname.replace(/[^/]*$/, "") +
+    "product.html";
+
+  return base + "?" + buildProductQuery(product);
+}
+
+/* ================= SHARE PRODUCT ================= */
+/*
+   Click "Share" -> a share panel always opens.
+   WhatsApp first, then Facebook, Telegram,
+   Copy Link, and "More apps" (phone share sheet,
+   only on https sites that support it).
+*/
+
+let currentProduct = null;
+
+function getShareText() {
+
+  return `🌸 ${currentProduct.name} - ₹${currentProduct.price}\nOrder from Thaj Store: `;
+}
+
+function isMobile() {
+
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+
+/* Open a link: same tab on phones (apps open directly,
+   popups are often blocked), new tab on computers */
+
+function openShareLink(link) {
+
+  if (isMobile()) {
+
+    window.location.href = link;
+
+  } else {
+
+    const win = window.open(link, "_blank");
+
+    if (!win) window.location.href = link;
+  }
+}
+
+function buildShareModal() {
+
+  if (document.getElementById("share-modal")) return;
+
+  const modal = document.createElement("div");
+
+  modal.id = "share-modal";
+
+  modal.className = "share-modal";
+
+  modal.innerHTML = `
+
+    <div class="share-sheet" onclick="event.stopPropagation()">
+
+      <div class="share-sheet-head">
+
+        <h3>Share this product</h3>
+
+        <button class="share-close" onclick="closeShareModal()">✕</button>
+
+      </div>
+
+      <p id="share-product-name" class="share-product-name"></p>
+
+      <div class="share-options">
+
+        <button class="share-opt whatsapp" onclick="shareTo('whatsapp')">
+          <span>💬</span> WhatsApp
+        </button>
+
+        <button class="share-opt facebook" onclick="shareTo('facebook')">
+          <span>📘</span> Facebook
+        </button>
+
+        <button class="share-opt telegram" onclick="shareTo('telegram')">
+          <span>✈️</span> Telegram
+        </button>
+
+        <button class="share-opt copy" id="copy-link-btn" onclick="copyProductLink()">
+          <span>🔗</span> Copy Link
+        </button>
+
+        <button class="share-opt more" id="native-share-btn" onclick="nativeShare()">
+          <span>📤</span> More apps
+        </button>
+
+      </div>
+
+      <input id="share-link-box" class="share-link-box" readonly>
+
+    </div>
+  `;
+
+  /* Tap dark background to close */
+
+  modal.addEventListener("click", closeShareModal);
+
+  document.body.appendChild(modal);
+}
+
+function shareProduct() {
+
+  if (!currentProduct) {
+
+    alert("Product not loaded yet, please try again.");
+
+    return;
+  }
+
+  buildShareModal();
+
+  const url =
+    getProductShareUrl(currentProduct);
+
+  document.getElementById("share-product-name").innerText =
+    `${currentProduct.name} - ₹${currentProduct.price}`;
+
+  document.getElementById("share-link-box").value = url;
+
+  /* "More apps" only where the browser supports it */
+
+  document.getElementById("native-share-btn").style.display =
+    navigator.share ? "flex" : "none";
+
+  document.getElementById("share-modal").classList.add("open");
+}
+
+function closeShareModal() {
+
+  const modal =
+    document.getElementById("share-modal");
+
+  if (modal) modal.classList.remove("open");
+}
+
+/* Old name kept so older buttons still work */
+
+function toggleShareMenu(show) {
+
+  if (show) shareProduct();
+
+  else closeShareModal();
+}
+
+function shareTo(platform) {
+
+  if (!currentProduct) return;
+
+  const url =
+    getProductShareUrl(currentProduct);
+
+  const text =
+    getShareText();
+
+  const links = {
+
+    whatsapp:
+      (isMobile()
+        ? "whatsapp://send?text="
+        : "https://wa.me/?text=") +
+      encodeURIComponent(text + url),
+
+    facebook:
+      "https://www.facebook.com/sharer/sharer.php?u=" +
+      encodeURIComponent(url),
+
+    telegram:
+      "https://t.me/share/url?url=" +
+      encodeURIComponent(url) +
+      "&text=" +
+      encodeURIComponent(text)
+  };
+
+  if (!links[platform]) return;
+
+  closeShareModal();
+
+  openShareLink(links[platform]);
+
+  /* If WhatsApp app is not installed, fall back to wa.me */
+
+  if (platform === "whatsapp" && isMobile()) {
+
+    setTimeout(() => {
+
+      if (!document.hidden) {
+
+        window.location.href =
+          "https://wa.me/?text=" +
+          encodeURIComponent(text + url);
+      }
+    }, 1500);
+  }
+}
+
+async function nativeShare() {
+
+  if (!currentProduct || !navigator.share) return;
+
+  try {
+
+    await navigator.share({
+      title: currentProduct.name,
+      text: getShareText(),
+      url: getProductShareUrl(currentProduct)
+    });
+
+    closeShareModal();
+
+  } catch (e) {
+
+    /* User cancelled - keep panel open */
+  }
+}
+
+async function copyProductLink() {
+
+  if (!currentProduct) return;
+
+  const url =
+    getProductShareUrl(currentProduct);
+
+  let copied = false;
+
+  try {
+
+    await navigator.clipboard.writeText(url);
+
+    copied = true;
+
+  } catch (e) {
+
+    const box =
+      document.getElementById("share-link-box");
+
+    if (box) {
+
+      box.focus();
+
+      box.select();
+
+      copied = document.execCommand("copy");
+    }
+  }
+
+  const btn =
+    document.getElementById("copy-link-btn");
+
+  if (btn) {
+
+    btn.innerHTML = copied
+      ? "<span>✅</span> Link Copied"
+      : "<span>👇</span> Copy from box";
+
+    setTimeout(() => {
+      btn.innerHTML = "<span>🔗</span> Copy Link";
+    }, 2000);
+  }
+}
+
+/* Close with Esc key */
+
+document.addEventListener("keydown", e => {
+
+  if (e.key === "Escape") closeShareModal();
+});
 
 /* ================= LOAD PRODUCT DETAILS ================= */
 
@@ -1543,12 +2158,46 @@ function loadProductDetails() {
 
   if (!container) return;
 
-  const product =
-    JSON.parse(
-      localStorage.getItem(
-        "selectedProduct"
-      )
-    );
+  /* 1st: product from the link (works for shared links)
+     2nd: last product opened on this phone */
+
+  let product =
+    getProductFromUrl();
+
+  if (!product) {
+
+    try {
+
+      product =
+        JSON.parse(
+          localStorage.getItem("selectedProduct")
+        );
+
+    } catch (e) {
+
+      product = null;
+    }
+  }
+
+  /* Once sheet data is loaded, use the latest
+     price & image from the Google Sheet */
+
+  if (product && Object.keys(categoryData).length) {
+
+    const live =
+      getAllProducts().find(
+        p =>
+          p.name.trim().toLowerCase() ===
+          product.name.trim().toLowerCase()
+      );
+
+    if (live) {
+
+      product.price = live.price;
+
+      product.img = live.img;
+    }
+  }
 
   if (!product) {
 
@@ -1566,6 +2215,11 @@ function loadProductDetails() {
     return;
   }
 
+  currentProduct = product;
+
+  document.title =
+    product.name + " - Thaj Store";
+
   const safeName =
     product.name.replace(/'/g, "\\'");
 
@@ -1575,10 +2229,10 @@ function loadProductDetails() {
 
       <div class="product-details-image">
 
-        <img
+        <img referrerpolicy="no-referrer"
           src="${product.img}"
           alt="${product.name}"
-          onerror="this.src='images/no-image.jpg'"
+          onerror="this.onerror=null; this.src=NO_IMAGE"
         >
 
       </div>
@@ -1636,6 +2290,15 @@ function loadProductDetails() {
             )"
           >
             Buy Now
+          </button>
+
+          <!-- SHARE -->
+
+          <button
+            class="details-btn share-btn"
+            onclick="shareProduct()"
+          >
+            📤 Share
           </button>
 
         </div>
@@ -1702,10 +2365,10 @@ function renderSearchResults(products, container) {
 
       <div class="search-item">
 
-        <img
+        <img referrerpolicy="no-referrer"
           src="${product.img}"
           alt="${product.name}"
-          onerror="this.src='images/no-image.jpg'"
+          onerror="this.onerror=null; this.src=NO_IMAGE"
         >
 
         <div class="search-info">
@@ -1816,6 +2479,10 @@ document.addEventListener(
     updateCart();
 
     renderCartPage();
+
+    /* Product page: show instantly from the link */
+
+    loadProductDetails();
 
     fetchSheetData();
   }

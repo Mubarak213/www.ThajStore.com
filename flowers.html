@@ -42,7 +42,7 @@
       <input
         type="text"
         id="searchInput"
-        placeholder="Search flowers, jadai, malai..."
+        placeholder="Search jada, maala, gaja mala..."
         autocomplete="off"
       >
 
@@ -106,26 +106,6 @@
     🌸 Flowers
   </a>
 
-  <a href="dryfruits.html">
-    🥜 Dry Fruits
-  </a>
-
-  <a href="grocery.html">
-    🛒 Grocery
-  </a>
-
-  <a href="gifts.html">
-    🎁 Gifts
-  </a>
-
-  <a href="birthday.html">
-    🎂 Birthday
-  </a>
-
-  <a href="electronics.html">
-    📱 Electronics
-  </a>
-
 </nav>
 
 <!-- ================= PAGE TITLE ================= -->
@@ -137,19 +117,19 @@
   </h1>
 
   <p class="page-subtitle">
-    Explore flower subcategories and products
+    Choose a category
   </p>
 
 </section>
 
-<!-- ================= FLOWERS CATEGORIES ================= -->
+<!-- ================= FLOWER GROUPS (Jada, Maala, Gaja Mala) ================= -->
+<!-- Filled by script.js -> renderFlowerGroups() -->
 
 <section class="section">
 
-  <div
-    id="flowersCategories"
-    class="category-wrapper"
-  ></div>
+  <div id="flowersCategories">
+    <p style="text-align:center;color:#888;">Loading flowers... 🌸</p>
+  </div>
 
 </section>
 
@@ -193,17 +173,7 @@
 <script>
 document.addEventListener("DOMContentLoaded", () => {
 
-    if (typeof updateCart === "function") {
-        updateCart();
-    }
-
-    if (typeof renderCartPage === "function") {
-        renderCartPage();
-    }
-
-    if (typeof fetchSheetData === "function") {
-        fetchSheetData();
-    }
+    // script.js already loads cart + sheet data on page load
 
     fetch("https://script.google.com/macros/s/AKfycbxCHB-adBL85se_hh8mxrvKVWFFsDZk9zYXIG-NF9vZCwgYJqdXKJy74XsEFPASPhecew/exec", {
         method: "POST",
