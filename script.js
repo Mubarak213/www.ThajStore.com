@@ -568,6 +568,10 @@ function renderFlowerGroups() {
 
   if (!container) return;
 
+  /* Show the home banner again */
+
+  document.body.classList.remove("viewing-group");
+
   let html = `<div class="flower-groups">`;
 
   FLOWER_GROUPS.forEach(group => {
@@ -639,6 +643,10 @@ function showFlowerGroup(groupKey) {
 
   const products =
     getFlowerGroupProducts(group);
+
+  /* Hide the big banner so products show first */
+
+  document.body.classList.add("viewing-group");
 
   let html = `
 
