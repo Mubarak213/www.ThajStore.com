@@ -1245,9 +1245,9 @@ function payNow() {
 
     currency: "INR",
 
-    name: "ShopMart",
+    name: "Thaj Store",
 
-    description: "ShopMart Order Payment",
+    description: "Thaj Store Order Payment",
 
     image: "images/logo.png",
 
@@ -1268,7 +1268,7 @@ function payNow() {
 
     prefill: {
 
-      name: "ShopMart Customer",
+      name: "Thaj Store Customer",
 
       email: "",
 
@@ -2261,7 +2261,7 @@ function loadProductDetails() {
 
         <div class="product-description">
 
-          Premium quality product from ShopMart.
+          Handmade with love by Thaj Store.
 
           Fresh and high-quality items available
           for fast delivery.

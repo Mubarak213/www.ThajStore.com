@@ -10,12 +10,14 @@
     content="width=device-width, initial-scale=1.0"
   />
 
-  <title>Product Details</title>
+  <title>Product - Thaj Store</title>
+
+  <!-- CSS -->
 
   <link
     rel="stylesheet"
     href="style.css"
-  >
+  />
 
 </head>
 
@@ -25,64 +27,150 @@
 
 <header class="header">
 
-  <div class="logo">
-    ZAHRA Garlands
+  <!-- LOGO -->
+
+  <a href="index.html" class="logo">
+    🌸 Thaj Store
+  </a>
+
+  <!-- ================= SEARCH ================= -->
+
+  <div class="search-wrapper">
+
+    <div class="search-bar">
+
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Search jada, maala, gaja mala..."
+        autocomplete="off"
+      >
+
+      <span class="search-icon">
+        🔍
+      </span>
+
+    </div>
+
+    <!-- SEARCH RESULTS -->
+
+    <div
+      id="searchResults"
+      class="search-results"
+    ></div>
+
   </div>
+
+  <!-- ================= ACTIONS ================= -->
 
   <div class="actions">
 
-    <a
-      href="index.html"
+    <button
       class="btn"
+      onclick="saveMobileNumber()"
     >
-      🏠 Home
-    </a>
+      Login
+    </button>
+
+    <!-- CART -->
 
     <a
       href="cart.html"
       class="btn"
     >
+
       Cart 🛒
-      <span id="cart-count">0</span>
+
+      <span id="cart-count">
+        0
+      </span>
+
     </a>
 
   </div>
 
 </header>
 
+<!-- ================= CATEGORY NAVIGATION ================= -->
+
+<nav class="category-bar">
+
+  <a href="index.html">
+    🌸 Flowers
+  </a>
+
+</nav>
+
 <!-- ================= PRODUCT DETAILS ================= -->
+<!-- Filled by script.js -> loadProductDetails() -->
 
 <section class="section">
 
-  <div id="product-details"></div>
+  <div id="product-details">
+
+    <p style="text-align:center;color:#888;">
+      Loading product... 🌸
+    </p>
+
+  </div>
 
 </section>
+
+<!-- ================= CONTACT BUTTONS ================= -->
+
+<div class="contact-buttons">
+
+  <!-- CALL -->
+
+  <a
+    href="tel:+918903686085"
+    class="call-btn"
+  >
+    📞 Call Us
+  </a>
+
+  <!-- WHATSAPP -->
+
+  <a
+    href="https://wa.me/918903686085?text=Hello%20I%20need%20help%20with%20a%20product"
+    target="_blank"
+    class="whatsapp-btn"
+  >
+    💬 WhatsApp
+  </a>
+
+</div>
 
 <!-- ================= FOOTER ================= -->
 
 <footer>
-
-  © 2026 ShopMart | All Rights Reserved
-
+  © 2026 Thaj Store | All Rights Reserved
 </footer>
 
-<!-- ================= SCRIPT ================= -->
+<!-- ================= MAIN SCRIPT ================= -->
+<!-- script.js loads the product, cart, search and share by itself.
+     Do NOT add another script that defines loadProductDetails,
+     currentProduct or shareProduct - it will break the page. -->
 
 <script src="script.js"></script>
 
+<!-- ================= PAGE VISIT TRACKING ================= -->
+
 <script>
-
-  document.addEventListener(
-    "DOMContentLoaded",
-    () => {
-
-      updateCart();
-
-      loadProductDetails();
-    }
-  );
-
+fetch("https://script.google.com/macros/s/AKfycbxCHB-adBL85se_hh8mxrvKVWFFsDZk9zYXIG-NF9vZCwgYJqdXKJy74XsEFPASPhecew/exec", {
+  method: "POST",
+  headers: {
+    "Content-Type": "text/plain;charset=utf-8"
+  },
+  body: JSON.stringify({
+    page: window.location.pathname
+  })
+})
+.then(response => response.text())
+.then(data => console.log("SUCCESS:", data))
+.catch(error => console.error("ERROR:", error));
 </script>
 
 </body>
+
 </html>
