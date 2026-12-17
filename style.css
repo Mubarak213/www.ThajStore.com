@@ -2201,3 +2201,405 @@ footer{
 body.viewing-group .hero{
   display:none;
 }
+
+/* ================= PROMO BANNER SLIDER ================= */
+
+.promo-banner{
+  position:relative;
+  max-width:1100px;
+  margin:26px auto 0;
+  border-radius:24px;
+  overflow:hidden;
+  box-shadow:var(--shadow-lg);
+  border:1px solid rgba(201,162,75,0.4);
+  touch-action:pan-y;
+}
+
+.promo-track{
+  display:flex;
+  transition:transform 0.7s cubic-bezier(.65,0,.35,1);
+}
+
+.promo-slide{
+  flex:0 0 100%;
+  display:grid;
+  grid-template-columns:1.1fr 1fr;
+  align-items:center;
+  min-height:320px;
+  background:
+    radial-gradient(circle at 85% 50%, rgba(251,246,239,0.95) 0%, rgba(244,234,219,0.9) 38%, transparent 39%),
+    radial-gradient(circle at 10% 15%, rgba(232,207,143,0.22), transparent 45%),
+    linear-gradient(120deg, var(--maroon) 0%, var(--maroon-2) 100%);
+}
+
+.promo-slide:nth-child(2){
+  background:
+    radial-gradient(circle at 85% 50%, rgba(251,246,239,0.95) 0%, rgba(244,234,219,0.9) 38%, transparent 39%),
+    radial-gradient(circle at 10% 85%, rgba(232,207,143,0.22), transparent 45%),
+    linear-gradient(120deg, #3d0a18 0%, var(--maroon) 100%);
+}
+
+.promo-slide:nth-child(3){
+  background:
+    radial-gradient(circle at 85% 50%, rgba(251,246,239,0.95) 0%, rgba(244,234,219,0.9) 38%, transparent 39%),
+    radial-gradient(circle at 15% 20%, rgba(255,255,255,0.12), transparent 45%),
+    linear-gradient(120deg, var(--maroon-2) 0%, var(--rose) 100%);
+}
+
+.promo-text{
+  padding:40px 20px 50px 56px;
+  color:#fff;
+}
+
+.promo-tag{
+  display:inline-block;
+  font-size:11px;
+  letter-spacing:2.5px;
+  text-transform:uppercase;
+  color:var(--maroon);
+  background:linear-gradient(135deg, var(--gold-light), var(--gold));
+  padding:6px 14px;
+  border-radius:30px;
+  margin-bottom:14px;
+  font-weight:600;
+}
+
+.promo-text h2{
+  font-family:var(--serif);
+  font-size:44px;
+  line-height:1.1;
+  font-weight:700;
+  color:#fff;
+  margin-bottom:12px;
+  text-align:left !important;
+}
+
+.promo-text p{
+  font-size:15px;
+  font-weight:300;
+  color:rgba(255,255,255,0.88);
+  line-height:1.6;
+  max-width:380px;
+  margin-bottom:22px;
+}
+
+.promo-btn{
+  border:none;
+  cursor:pointer;
+  background:#fff;
+  color:var(--maroon);
+  font-family:var(--sans);
+  font-weight:600;
+  font-size:14px;
+  padding:12px 26px;
+  border-radius:30px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.2);
+  transition:transform 0.2s ease, background 0.2s ease;
+}
+
+.promo-btn:hover{
+  transform:translateY(-2px);
+  background:var(--gold-light);
+}
+
+.promo-media{
+  position:relative;
+  height:100%;
+  min-height:320px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:22px;
+}
+
+.promo-media img{
+  max-width:100%;
+  max-height:280px;
+  object-fit:contain;
+  filter:drop-shadow(0 14px 18px rgba(91,15,36,0.35));
+  position:relative;
+  z-index:1;
+}
+
+.promo-flower{
+  position:absolute;
+  font-size:180px;
+  color:rgba(201,162,75,0.18);
+  line-height:1;
+}
+
+.promo-media.no-img .promo-flower{
+  color:rgba(201,162,75,0.55);
+  font-size:140px;
+}
+
+.promo-arrow{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  border:1px solid rgba(232,207,143,0.7);
+  background:rgba(91,15,36,0.55);
+  color:#fff;
+  font-size:24px;
+  line-height:1;
+  cursor:pointer;
+  z-index:3;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.promo-arrow.prev{ left:12px; }
+.promo-arrow.next{ right:12px; }
+
+.promo-arrow:hover{
+  background:var(--maroon);
+}
+
+.promo-dots{
+  position:absolute;
+  bottom:16px;
+  left:56px;
+  display:flex;
+  gap:8px;
+  z-index:3;
+}
+
+.promo-dot{
+  width:9px;
+  height:9px;
+  border-radius:10px;
+  border:none;
+  padding:0;
+  cursor:pointer;
+  background:rgba(255,255,255,0.45);
+  transition:width 0.3s ease, background 0.3s ease;
+}
+
+.promo-dot.active{
+  width:26px;
+  background:var(--gold-light);
+}
+
+/* ================= TITLE UNDER BANNER: LIGHTER ================= */
+
+.hero{
+  background:none;
+  box-shadow:none;
+  color:var(--maroon);
+  padding:34px 20px 6px;
+  margin-top:0;
+}
+
+.hero::before,
+.hero::after{
+  display:none;
+}
+
+.hero .page-title{
+  color:var(--maroon);
+  font-size:42px;
+}
+
+.hero-eyebrow{
+  color:var(--gold);
+  border-color:rgba(201,162,75,0.6);
+  background:#fff;
+}
+
+.hero .page-subtitle{
+  color:var(--muted);
+}
+
+.page-header + .section{
+  padding-top:22px;
+}
+
+/* Hide banner while viewing a category */
+
+body.viewing-group .promo-banner{
+  display:none;
+}
+
+/* ================= BANNER: PHONE ================= */
+
+@media(max-width:768px){
+
+  .promo-banner{
+    margin:14px 12px 0;
+    border-radius:20px;
+  }
+
+  .promo-slide{
+    grid-template-columns:1fr;
+    grid-template-rows:auto auto;
+    min-height:0;
+    background:
+      radial-gradient(ellipse at 50% 100%, rgba(251,246,239,0.95) 0%, rgba(244,234,219,0.9) 42%, transparent 43%),
+      linear-gradient(160deg, var(--maroon) 0%, var(--maroon-2) 100%);
+  }
+
+  .promo-slide:nth-child(2){
+    background:
+      radial-gradient(ellipse at 50% 100%, rgba(251,246,239,0.95) 0%, rgba(244,234,219,0.9) 42%, transparent 43%),
+      linear-gradient(160deg, #3d0a18 0%, var(--maroon) 100%);
+  }
+
+  .promo-slide:nth-child(3){
+    background:
+      radial-gradient(ellipse at 50% 100%, rgba(251,246,239,0.95) 0%, rgba(244,234,219,0.9) 42%, transparent 43%),
+      linear-gradient(160deg, var(--maroon-2) 0%, var(--rose) 100%);
+  }
+
+  .promo-text{
+    padding:26px 22px 4px;
+    text-align:center;
+  }
+
+  .promo-text h2{
+    font-size:30px;
+    text-align:center !important;
+  }
+
+  .promo-text p{
+    font-size:13px;
+    margin:0 auto 16px;
+  }
+
+  .promo-btn{
+    padding:10px 22px;
+    font-size:13px;
+  }
+
+  .promo-media{
+    min-height:0;
+    height:210px;
+    padding:10px 20px 36px;
+  }
+
+  .promo-media img{
+    max-height:170px;
+  }
+
+  .promo-flower{
+    font-size:120px;
+  }
+
+  .promo-arrow{
+    display:none;
+  }
+
+  .promo-dots{
+    left:50%;
+    transform:translateX(-50%);
+    bottom:12px;
+  }
+
+  .promo-dot{
+    background:rgba(91,15,36,0.25);
+  }
+
+  .promo-dot.active{
+    background:var(--maroon);
+  }
+
+  .hero{
+    padding:24px 16px 0;
+  }
+
+  .hero .page-title{
+    font-size:32px;
+  }
+}
+
+/* ================= BANNER: COMPACT SIDE-BY-SIDE ON PHONE ================= */
+
+@media(max-width:768px){
+
+  .promo-slide,
+  .promo-slide:nth-child(2),
+  .promo-slide:nth-child(3){
+    grid-template-columns:1.2fr 1fr;
+    grid-template-rows:none;
+    min-height:210px;
+  }
+
+  .promo-slide{
+    background:
+      radial-gradient(circle at 92% 50%, rgba(251,246,239,0.95) 0%, rgba(244,234,219,0.9) 36%, transparent 37%),
+      linear-gradient(120deg, var(--maroon) 0%, var(--maroon-2) 100%);
+  }
+
+  .promo-slide:nth-child(2){
+    background:
+      radial-gradient(circle at 92% 50%, rgba(251,246,239,0.95) 0%, rgba(244,234,219,0.9) 36%, transparent 37%),
+      linear-gradient(120deg, #3d0a18 0%, var(--maroon) 100%);
+  }
+
+  .promo-slide:nth-child(3){
+    background:
+      radial-gradient(circle at 92% 50%, rgba(251,246,239,0.95) 0%, rgba(244,234,219,0.9) 36%, transparent 37%),
+      linear-gradient(120deg, var(--maroon-2) 0%, var(--rose) 100%);
+  }
+
+  .promo-text{
+    padding:20px 4px 34px 18px;
+    text-align:left;
+  }
+
+  .promo-tag{
+    font-size:8.5px;
+    letter-spacing:1.5px;
+    padding:4px 10px;
+    margin-bottom:8px;
+  }
+
+  .promo-text h2{
+    font-size:23px;
+    line-height:1.1;
+    margin-bottom:6px;
+    text-align:left !important;
+  }
+
+  .promo-text p{
+    font-size:11.5px;
+    line-height:1.45;
+    margin:0 0 12px;
+  }
+
+  .promo-btn{
+    padding:8px 14px;
+    font-size:11.5px;
+  }
+
+  .promo-media{
+    height:auto;
+    min-height:210px;
+    padding:12px 10px 30px 0;
+  }
+
+  .promo-media img{
+    max-height:165px;
+  }
+
+  .promo-flower{
+    font-size:110px;
+  }
+
+  .promo-dots{
+    left:18px;
+    transform:none;
+    bottom:12px;
+  }
+
+  .promo-dot{
+    background:rgba(255,255,255,0.45);
+  }
+
+  .promo-dot.active{
+    background:var(--gold-light);
+  }
+}

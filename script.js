@@ -246,6 +246,7 @@ function processSheetData(rows) {
 
   categoryData = {};
   newArrivalData = [];
+  sheetBanners = [];
 
   rows.forEach(row => {
 
@@ -271,6 +272,27 @@ function processSheetData(rows) {
 
     const image =
       convertDriveImage(row.image);
+
+    /* ================= BANNER ROWS ================= */
+    /* Sheet row with type = banner:
+       product_name   -> banner title
+       category_title -> small line of text
+       sub_category   -> button: jada / maala / gajamala / whatsapp / any link
+       main_category  -> small tag (e.g. "New", "Offer")
+       image          -> photo (optional)                                    */
+
+    if (type === "banner") {
+
+      sheetBanners.push({
+        title: row.product_name || "",
+        text: row.category_title || "",
+        link: (row.sub_category || "").trim(),
+        tag: row.main_category || "",
+        img: row.image ? image : ""
+      });
+
+      return;
+    }
 
     const product = {
 
@@ -731,6 +753,210 @@ function showFlowerGroup(groupKey) {
   container.innerHTML = html;
 
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ================= PROMO BANNER SLIDER ================= */
+/*
+   Shown at the top of the home page.
+   If the Google Sheet has rows with type = "banner",
+   those are used. Otherwise these default banners show.
+*/
+
+let sheetBanners = [];
+
+const DEFAULT_BANNERS = [
+
+  {
+    tag: "Bridal Collection",
+    title: "Handcrafted Bridal Jada",
+    text: "Fresh roses & jasmine, made to order for your special day",
+    link: "jada",
+    img: "images/banner-jada.webp"
+  },
+
+  {
+    tag: "Wedding Garlands",
+    title: "Grand Maala & Gaja Mala",
+    text: "Rose garlands with jasmine & rose pendants for every ceremony",
+    link: "maala",
+    img: "images/banner-maala.webp"
+  },
+
+  {
+    tag: "Book Early",
+    title: "Order on WhatsApp",
+    text: "Tell us your function date and we'll prepare everything fresh",
+    link: "whatsapp",
+    img: "images/banner-billai.webp"
+  }
+];
+
+let bannerIndex = 0;
+let bannerTimer = null;
+
+function bannerButton(link) {
+
+  const key = (link || "").toLowerCase().replace(/\s+/g, "");
+
+  const group =
+    FLOWER_GROUPS.find(g =>
+      g.key === key || g.name.toLowerCase().replace(/\s+/g, "") === key
+    );
+
+  if (group) {
+
+    return {
+      label: `Shop ${group.name}`,
+      action: `showFlowerGroup('${group.key}')`
+    };
+  }
+
+  if (key === "whatsapp") {
+
+    return {
+      label: "💬 Chat on WhatsApp",
+      action: `window.open('https://wa.me/918903686085?text=' + encodeURIComponent('Hello Thaj Store, I want to place an order'), '_blank')`
+    };
+  }
+
+  if (/^https?:\/\//i.test(link)) {
+
+    return {
+      label: "View More",
+      action: `window.open('${link.replace(/'/g, "%27")}', '_blank')`
+    };
+  }
+
+  return null;
+}
+
+function renderBanners() {
+
+  const box =
+    document.getElementById("promoBanner");
+
+  if (!box) return;
+
+  const banners =
+    sheetBanners.length ? sheetBanners : DEFAULT_BANNERS;
+
+  let slides = "";
+  let dots = "";
+
+  banners.forEach((b, i) => {
+
+    const btn = bannerButton(b.link);
+
+    slides += `
+
+      <div class="promo-slide">
+
+        <div class="promo-text">
+
+          ${b.tag ? `<span class="promo-tag">${b.tag}</span>` : ""}
+
+          <h2>${b.title}</h2>
+
+          ${b.text ? `<p>${b.text}</p>` : ""}
+
+          ${btn ? `<button class="promo-btn" onclick="${btn.action}">${btn.label}</button>` : ""}
+
+        </div>
+
+        <div class="promo-media">
+
+          ${b.img
+            ? `<img src="${b.img}" alt="${b.title}" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('no-img'); this.remove()">`
+            : ""}
+
+          <span class="promo-flower">✿</span>
+
+        </div>
+
+      </div>
+    `;
+
+    dots += `<button class="promo-dot" aria-label="Banner ${i + 1}" onclick="goToBanner(${i}, true)"></button>`;
+  });
+
+  box.innerHTML = `
+
+    <div class="promo-track">${slides}</div>
+
+    ${banners.length > 1 ? `
+      <button class="promo-arrow prev" aria-label="Previous" onclick="goToBanner(bannerIndex - 1, true)">‹</button>
+      <button class="promo-arrow next" aria-label="Next" onclick="goToBanner(bannerIndex + 1, true)">›</button>
+      <div class="promo-dots">${dots}</div>
+    ` : ""}
+  `;
+
+  bannerIndex = 0;
+
+  goToBanner(0);
+
+  startBannerAutoPlay();
+
+  setupBannerSwipe(box);
+}
+
+function goToBanner(i, byUser) {
+
+  const box =
+    document.getElementById("promoBanner");
+
+  if (!box) return;
+
+  const slides =
+    box.querySelectorAll(".promo-slide");
+
+  if (!slides.length) return;
+
+  bannerIndex = (i + slides.length) % slides.length;
+
+  box.querySelector(".promo-track").style.transform =
+    `translateX(-${bannerIndex * 100}%)`;
+
+  box.querySelectorAll(".promo-dot").forEach((d, k) =>
+    d.classList.toggle("active", k === bannerIndex)
+  );
+
+  if (byUser) startBannerAutoPlay();
+}
+
+function startBannerAutoPlay() {
+
+  clearInterval(bannerTimer);
+
+  bannerTimer =
+    setInterval(() => goToBanner(bannerIndex + 1), 5000);
+}
+
+function setupBannerSwipe(box) {
+
+  if (box.dataset.swipe) return;
+
+  box.dataset.swipe = "1";
+
+  let startX = 0;
+
+  box.addEventListener("touchstart", e => {
+    startX = e.touches[0].clientX;
+  }, { passive: true });
+
+  box.addEventListener("touchend", e => {
+
+    const dx = e.changedTouches[0].clientX - startX;
+
+    if (Math.abs(dx) > 40) {
+      goToBanner(bannerIndex + (dx < 0 ? 1 : -1), true);
+    }
+  });
+
+  /* Pause while the mouse is over the banner */
+
+  box.addEventListener("mouseenter", () => clearInterval(bannerTimer));
+
+  box.addEventListener("mouseleave", startBannerAutoPlay);
 }
 
 /* ================= SHOW PRODUCTS ================= */
@@ -1362,6 +1588,8 @@ function loadPageData() {
     /* Only 3 groups: Jada, Maala, Gaja Mala */
 
     renderFlowerGroups();
+
+    renderBanners();
   }
 
   /* GROCERY PAGE */
@@ -2487,6 +2715,10 @@ document.addEventListener(
     updateCart();
 
     renderCartPage();
+
+    /* Home page: show banner instantly */
+
+    renderBanners();
 
     /* Product page: show instantly from the link */
 
