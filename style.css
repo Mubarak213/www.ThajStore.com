@@ -2603,3 +2603,23 @@ body.viewing-group .promo-banner{
     background:var(--gold-light);
   }
 }
+
+/* ================= LOGO WITH PHOTO ================= */
+
+.logo-img{
+  width:54px;
+  height:54px;
+  border-radius:50%;
+  object-fit:cover;
+  flex-shrink:0;
+  box-shadow:0 0 0 2px rgba(232,207,143,0.5), 0 4px 12px rgba(0,0,0,0.3);
+  background:var(--cream);
+}
+
+@media(max-width:768px){
+
+  .logo-img{
+    width:44px;
+    height:44px;
+  }
+}

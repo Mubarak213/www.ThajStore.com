@@ -12,6 +12,11 @@
 
   <title>Thaj Store - Flowers</title>
 
+  <!-- SITE ICON (browser tab & phone home screen) -->
+
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <link rel="apple-touch-icon" href="images/logo.png">
+
   <!-- FONTS -->
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +44,12 @@
   <!-- LOGO -->
 
   <a href="index.html" class="logo">
-    <span class="logo-mark">✿</span>
+    <img
+      src="images/logo.png"
+      alt="Thaj Store"
+      class="logo-img"
+      onerror="this.outerHTML='&lt;span class=&quot;logo-mark&quot;&gt;✿&lt;/span&gt;'"
+    >
     <span class="logo-text">
       Thaj Store
       <small>Fresh Flowers &amp; Garlands</small>
