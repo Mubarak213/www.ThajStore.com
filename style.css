@@ -2623,3 +2623,33 @@ body.viewing-group .promo-banner{
     height:44px;
   }
 }
+
+/* ================= PRODUCT PAGE: BACK BUTTON ================= */
+
+.product-back-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  max-width:1100px;
+  margin:0 0 16px;
+}
+
+/* line it up with the product card's left edge */
+
+#product-details{
+  max-width:1100px;
+  margin:0 auto;
+}
+
+@media(max-width:900px){
+
+  #product-details{
+    max-width:560px;
+  }
+
+  .product-back-btn{
+    margin-bottom:12px;
+    padding:8px 16px;
+    font-size:14px;
+  }
+}

@@ -583,7 +583,24 @@ function getFlowerGroupProducts(group) {
 
 /* Render the 3 cards */
 
-function renderFlowerGroups() {
+function renderFlowerGroups(fromHistory) {
+
+  /* In-page Back: step back in history if we pushed a category */
+
+  if (!fromHistory && history.state && history.state.flowerGroup) {
+
+    history.back();
+
+    return;
+  }
+
+  /* Clear "#jada" from the address when showing the 3 cards */
+
+  if (location.hash) {
+
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+
 
   const container =
     document.getElementById("flowersCategories");
@@ -653,7 +670,16 @@ function renderFlowerGroups() {
 
 /* Show products of one group */
 
-function showFlowerGroup(groupKey) {
+function showFlowerGroup(groupKey, fromHistory) {
+
+  /* Put the category in the address, e.g. index.html#jada,
+     so the phone Back button and product-page Back return here */
+
+  if (!fromHistory && location.hash !== "#" + groupKey) {
+
+    history.pushState({ flowerGroup: groupKey }, "", "#" + groupKey);
+  }
+
 
   const container =
     document.getElementById("flowersCategories");
@@ -958,6 +984,24 @@ function setupBannerSwipe(box) {
 
   box.addEventListener("mouseleave", startBannerAutoPlay);
 }
+
+/* Phone Back / Forward between category list and the 3 cards */
+
+window.addEventListener("popstate", () => {
+
+  if (!document.getElementById("flowersCategories")) return;
+
+  const key = location.hash.replace("#", "");
+
+  if (FLOWER_GROUPS.some(g => g.key === key)) {
+
+    showFlowerGroup(key, true);
+
+  } else {
+
+    renderFlowerGroups(true);
+  }
+});
 
 /* ================= SHOW PRODUCTS ================= */
 
@@ -1585,9 +1629,20 @@ function loadPageData() {
     document.getElementById("flowersCategories")
   ) {
 
-    /* Only 3 groups: Jada, Maala, Gaja Mala */
+    /* Only 3 groups: Jada, Maala, Gaja Mala
+       (or the category in the address, e.g. #jada) */
 
-    renderFlowerGroups();
+    const hashKey =
+      location.hash.replace("#", "");
+
+    if (FLOWER_GROUPS.some(g => g.key === hashKey)) {
+
+      showFlowerGroup(hashKey, true);
+
+    } else {
+
+      renderFlowerGroups(true);
+    }
 
     renderBanners();
   }
@@ -2461,6 +2516,13 @@ function loadProductDetails() {
 
   container.innerHTML = `
 
+    <button
+      class="back-btn product-back-btn"
+      onclick="goBackFromProduct()"
+    >
+      ⬅ Back
+    </button>
+
     <div class="product-details-container">
 
       <div class="product-details-image">
@@ -2543,6 +2605,47 @@ function loadProductDetails() {
 
     </div>
   `;
+}
+
+/* ================= PRODUCT PAGE: BACK ================= */
+
+function goBackFromProduct() {
+
+  /* Came from our own site -> go back to that exact list */
+
+  let fromOurSite = false;
+
+  try {
+
+    fromOurSite =
+      document.referrer &&
+      new URL(document.referrer).origin === location.origin;
+
+  } catch (e) {}
+
+  if (fromOurSite && history.length > 1) {
+
+    history.back();
+
+    return;
+  }
+
+  /* Opened from a shared link -> open home at the right category */
+
+  const sub =
+    (currentProduct?.subcategory || "")
+      .toLowerCase()
+      .replace(/\s+/g, "");
+
+  const group =
+    FLOWER_GROUPS.find(g =>
+      g.key === sub ||
+      g.name.toLowerCase().replace(/\s+/g, "") === sub ||
+      g.match.includes(currentProduct?.subcategory?.toLowerCase())
+    );
+
+  location.href =
+    "index.html" + (group ? "#" + group.key : "");
 }
 
 /* ================= BUY NOW SINGLE PRODUCT ================= */
